@@ -1,0 +1,119 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scenes/bonus/bonus_room.gd" id="1_bonus"]
+[ext_resource type="Script" path="res://scenes/background/starfield.gd" id="2_stars"]
+[ext_resource type="Script" path="res://scenes/walls/wall.gd" id="3_wall"]
+[ext_resource type="PackedScene" path="res://scenes/bumper/bumper.tscn" id="4_bumper"]
+[ext_resource type="PackedScene" path="res://scenes/flipper/flipper.tscn" id="5_flipper"]
+[ext_resource type="PackedScene" path="res://scenes/drain/drain.tscn" id="6_drain"]
+[ext_resource type="Script" path="res://scenes/input/touch_controls.gd" id="7_touch"]
+[ext_resource type="PackedScene" path="res://scenes/wormhole/wormhole.tscn" id="8_worm"]
+[ext_resource type="PackedScene" path="res://scenes/score_display/score_display.tscn" id="9_score"]
+[ext_resource type="PackedScene" path="res://scenes/ball/ball.tscn" id="10_ball"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_walls"]
+friction = 0.1
+bounce = 0.2
+
+[node name="BonusRoom" type="Node2D"]
+script = ExtResource("1_bonus")
+
+[node name="Starfield" type="Node2D" parent="."]
+script = ExtResource("2_stars")
+random_seed = 21
+nebula_colors = PackedColorArray(0.7, 0.4, 0.05, 1, 0.6, 0.05, 0.5, 1, 0.9, 0.15, 0.25, 1)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+physics_material_override = SubResource("PhysicsMaterial_walls")
+script = ExtResource("3_wall")
+fill_color = Color(0.14, 0.03, 0.12, 1)
+line_color = Color(1, 0.24, 0.95, 1)
+
+[node name="Chamber" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(0, 1280, 0, 0, 720, 0, 720, 1280, 640, 1280, 640, 160, 500, 20, 160, 20, 20, 160, 20, 1280)
+
+[node name="ApronLeft" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(20, 990, 250, 1120, 250, 1280, 20, 1280)
+
+[node name="ApronRight" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(640, 990, 640, 1280, 410, 1280, 410, 1120)
+
+[node name="Portal" parent="." instance=ExtResource("8_worm")]
+position = Vector2(330, 110)
+mode = 1
+exit_speed = 1400.0
+visual_radius = 30.0
+color = Color(1, 0.75, 0.15, 1)
+
+[node name="Bumpers" type="Node2D" parent="."]
+
+[node name="Bumper1" parent="Bumpers" instance=ExtResource("4_bumper")]
+position = Vector2(330, 480)
+points = 250
+color = Color(1, 0.75, 0.15, 1)
+
+[node name="Bumper2" parent="Bumpers" instance=ExtResource("4_bumper")]
+position = Vector2(480, 480)
+points = 250
+color = Color(1, 0.24, 0.95, 1)
+
+[node name="Bumper3" parent="Bumpers" instance=ExtResource("4_bumper")]
+position = Vector2(405, 610)
+points = 250
+color = Color(1, 0.45, 0.2, 1)
+
+[node name="Bumper4" parent="Bumpers" instance=ExtResource("4_bumper")]
+position = Vector2(255, 610)
+points = 250
+color = Color(1, 0.75, 0.15, 1)
+
+[node name="Bumper5" parent="Bumpers" instance=ExtResource("4_bumper")]
+position = Vector2(180, 480)
+points = 250
+color = Color(1, 0.24, 0.95, 1)
+
+[node name="Bumper6" parent="Bumpers" instance=ExtResource("4_bumper")]
+position = Vector2(255, 350)
+points = 250
+color = Color(1, 0.45, 0.2, 1)
+
+[node name="Bumper7" parent="Bumpers" instance=ExtResource("4_bumper")]
+position = Vector2(405, 350)
+points = 250
+color = Color(1, 0.75, 0.15, 1)
+
+[node name="FlipperLeft" parent="." instance=ExtResource("5_flipper")]
+position = Vector2(227, 1125)
+
+[node name="FlipperRight" parent="." instance=ExtResource("5_flipper")]
+position = Vector2(433, 1125)
+side = 1
+action = &"flipper_right"
+
+[node name="Drain" parent="." instance=ExtResource("6_drain")]
+position = Vector2(360, 1340)
+
+[node name="TouchControls" type="Node" parent="."]
+script = ExtResource("7_touch")
+
+[node name="TimerLabel" type="Label" parent="."]
+offset_left = 230.0
+offset_top = 660.0
+offset_right = 430.0
+offset_bottom = 720.0
+theme_override_colors/font_color = Color(1, 0.82, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 48
+text = "20"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScoreDisplay" parent="." instance=ExtResource("9_score")]
+position = Vector2(330, 790)
+color = Color(1, 0.24, 0.95, 1)
+
+[node name="Ball" parent="." instance=ExtResource("10_ball")]
+position = Vector2(330, 110)
+
+[node name="Popups" type="Node2D" parent="."]

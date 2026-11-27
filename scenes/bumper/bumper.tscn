@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/bumper/bumper.gd" id="1_bumper"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_bumper"]
+friction = 0.0
+bounce = 0.5
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 32.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_zone"]
+radius = 36.0
+
+[node name="Bumper" type="StaticBody2D" groups=["kickers"]]
+physics_material_override = SubResource("PhysicsMaterial_bumper")
+script = ExtResource("1_bumper")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="KickZone" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KickZone"]
+shape = SubResource("CircleShape2D_zone")

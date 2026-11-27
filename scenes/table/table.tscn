@@ -1,0 +1,108 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scenes/table/table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scenes/walls/wall.gd" id="2_wall"]
+[ext_resource type="PackedScene" path="res://scenes/ball/ball.tscn" id="3_ball"]
+[ext_resource type="PackedScene" path="res://scenes/flipper/flipper.tscn" id="4_flipper"]
+[ext_resource type="Script" path="res://scenes/input/touch_controls.gd" id="5_touch"]
+[ext_resource type="PackedScene" path="res://scenes/plunger/plunger.tscn" id="6_plunger"]
+[ext_resource type="PackedScene" path="res://scenes/drain/drain.tscn" id="7_drain"]
+[ext_resource type="PackedScene" path="res://scenes/score_display/score_display.tscn" id="9_score"]
+[ext_resource type="PackedScene" path="res://scenes/slingshot/slingshot.tscn" id="10_sling"]
+[ext_resource type="Script" path="res://scenes/background/starfield.gd" id="11_stars"]
+[ext_resource type="Script" path="res://scenes/background/playfield_art.gd" id="12_art"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_walls"]
+friction = 0.1
+bounce = 0.2
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_gate"]
+friction = 0.1
+
+[node name="Table" type="Node2D"]
+script = ExtResource("1_table")
+
+[node name="Starfield" type="Node2D" parent="."]
+script = ExtResource("11_stars")
+
+[node name="PlayfieldArt" type="Node2D" parent="."]
+script = ExtResource("12_art")
+orbit_center = Vector2(347, 473)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+physics_material_override = SubResource("PhysicsMaterial_walls")
+script = ExtResource("2_wall")
+
+[node name="Shell" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(0, 1280, 0, 360, 3.1, 313, 12.3, 266.8, 27.4, 222.2, 48.2, 180, 74.4, 140.8, 105.4, 105.4, 140.8, 74.4, 180, 48.2, 222.2, 27.4, 266.8, 12.3, 313, 3.1, 360, 0, 407, 3.1, 453.2, 12.3, 497.8, 27.4, 540, 48.2, 579.2, 74.4, 614.6, 105.4, 645.6, 140.8, 671.8, 180, 692.6, 222.2, 707.7, 266.8, 716.9, 313, 720, 360, 720, 1280, 700, 1280, 700, 360, 697.1, 315.6, 688.4, 272, 674.1, 229.9, 654.4, 190, 629.7, 153, 600.4, 119.6, 567, 90.3, 530, 65.6, 490.1, 45.9, 448, 31.6, 404.4, 22.9, 360, 20, 315.6, 22.9, 272, 31.6, 229.9, 45.9, 190, 65.6, 153, 90.3, 119.6, 119.6, 90.3, 153, 65.6, 190, 45.9, 229.9, 31.6, 272, 22.9, 315.6, 20, 360, 20, 1280)
+
+[node name="ShooterDivider" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(640, 420, 652, 420, 652, 1280, 640, 1280)
+
+[node name="ShooterFloor" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(652, 1270, 700, 1270, 700, 1280, 652, 1280)
+
+[node name="ApronLeft" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(20, 990, 250, 1120, 250, 1280, 20, 1280)
+
+[node name="ApronRight" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(640, 990, 640, 1280, 410, 1280, 410, 1120)
+
+[node name="DeflectorLeft" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(20, 280, 170, 366, 172, 374, 166, 382, 20, 300)
+
+[node name="LaneGate" type="StaticBody2D" parent="."]
+physics_material_override = SubResource("PhysicsMaterial_gate")
+script = ExtResource("2_wall")
+line_color = Color(1, 0.24, 0.95, 1)
+line_width = 2.0
+
+[node name="OneWay" type="CollisionPolygon2D" parent="LaneGate"]
+position = Vector2(672, 405)
+rotation = -0.349066
+polygon = PackedVector2Array(-32, -3, 32, -3, 32, 3, -32, 3)
+one_way_collision = true
+
+[node name="ScoreDisplay" parent="." instance=ExtResource("9_score")]
+position = Vector2(345, 235)
+
+[node name="MultiplierLights" type="Node2D" parent="."]
+
+[node name="Rollovers" type="Node2D" parent="."]
+
+[node name="Wormholes" type="Node2D" parent="."]
+
+[node name="Bumpers" type="Node2D" parent="."]
+
+[node name="SlingshotLeft" parent="." instance=ExtResource("10_sling")]
+position = Vector2(100, 860)
+
+[node name="SlingshotRight" parent="." instance=ExtResource("10_sling")]
+position = Vector2(560, 860)
+side = 1
+
+[node name="FlipperLeft" parent="." instance=ExtResource("4_flipper")]
+position = Vector2(227, 1125)
+
+[node name="FlipperRight" parent="." instance=ExtResource("4_flipper")]
+position = Vector2(433, 1125)
+side = 1
+action = &"flipper_right"
+
+[node name="Plunger" parent="." instance=ExtResource("6_plunger")]
+position = Vector2(676, 1188)
+
+[node name="Drain" parent="." instance=ExtResource("7_drain")]
+position = Vector2(360, 1340)
+
+[node name="TouchControls" type="Node" parent="."]
+script = ExtResource("5_touch")
+
+[node name="LaneSpawn" type="Marker2D" parent="."]
+position = Vector2(676, 1150)
+
+[node name="Ball" parent="." instance=ExtResource("3_ball")]
+position = Vector2(676, 1150)
+
+[node name="Popups" type="Node2D" parent="."]
+

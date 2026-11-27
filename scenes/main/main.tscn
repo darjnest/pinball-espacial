@@ -1,0 +1,29 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/main/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/table/table.tscn" id="2_table"]
+[ext_resource type="Script" path="res://scenes/debug/fps_counter.gd" id="3_fps"]
+[ext_resource type="PackedScene" path="res://scenes/game_over/game_over.tscn" id="4_go"]
+[ext_resource type="Script" path="res://scenes/debug/auto_play.gd" id="5_auto"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="Table" parent="." instance=ExtResource("2_table")]
+
+[node name="GameOver" parent="." instance=ExtResource("4_go")]
+
+[node name="Transition" type="CanvasLayer" parent="."]
+layer = 50
+
+[node name="Fade" type="ColorRect" parent="Transition"]
+offset_right = 720.0
+offset_bottom = 1280.0
+mouse_filter = 2
+color = Color(0.25, 0.05, 0.4, 0)
+
+[node name="FpsCounter" type="CanvasLayer" parent="."]
+script = ExtResource("3_fps")
+
+[node name="AutoPlay" type="Node" parent="."]
+script = ExtResource("5_auto")

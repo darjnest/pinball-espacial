@@ -1,0 +1,14 @@
+# Caché e importaciones que Godot regenera solo
+.godot/
+/android/
+
+# Exportaciones
+*.apk
+*.aab
+export_credentials.cfg
+
+# Builds
+build/
+
+# macOS
+.DS_Store

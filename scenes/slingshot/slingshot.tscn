@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/slingshot/slingshot.gd" id="1_sling"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_sling"]
+friction = 0.1
+bounce = 0.3
+
+[node name="Slingshot" type="StaticBody2D" groups=["kickers"]]
+physics_material_override = SubResource("PhysicsMaterial_sling")
+script = ExtResource("1_sling")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+
+[node name="KickZone" type="Area2D" parent="."]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="KickZone"]

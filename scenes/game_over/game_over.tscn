@@ -1,0 +1,87 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/game_over/game_over.gd" id="1_go"]
+
+[node name="GameOver" type="CanvasLayer"]
+layer = 40
+script = ExtResource("1_go")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.01, 0.08, 0.82)
+
+[node name="Box" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -220.0
+offset_right = 300.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Title" type="Label" parent="Root/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 64
+text = "FIN DEL JUEGO"
+horizontal_alignment = 1
+
+[node name="Caption" type="Label" parent="Root/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.9, 1, 0.85)
+theme_override_font_sizes/font_size = 24
+text = "PUNTOS"
+horizontal_alignment = 1
+
+[node name="Score" type="Label" parent="Root/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 72
+text = "0"
+horizontal_alignment = 1
+
+[node name="Record" type="Label" parent="Root/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 30
+text = "RÉCORD  0"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Root/Box"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="Root/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "Toca para jugar de nuevo"
+horizontal_alignment = 1
