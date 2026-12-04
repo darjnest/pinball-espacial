@@ -79,6 +79,10 @@ position = Vector2(345, 250)
 
 [node name="Wormholes" type="Node2D" parent="."]
 
+[node name="Spinners" type="Node2D" parent="."]
+
+[node name="Ramps" type="Node2D" parent="."]
+
 [node name="Bumpers" type="Node2D" parent="."]
 
 [node name="SlingshotLeft" parent="." instance=ExtResource("10_sling")]

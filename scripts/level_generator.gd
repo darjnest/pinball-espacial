@@ -12,6 +12,7 @@ extends RefCounted
 ##   - agujeros de gusano (portal arriba, teletransporte abajo)
 ##   - luces x2 / x3
 ##   - rollovers
+##   - una rampa (lado izquierdo o derecho) y 1–2 spinners
 ##   - planeta decorativo y paleta de colores
 ##
 ## Reglas de espacio (para que la bola siempre pueda pasar):
@@ -37,7 +38,11 @@ const SCORE_BOX := Rect2(185, 175, 320, 150)  # recuadro de puntaje y misión
 const DEFLECTOR_A := Vector2(20, 280)
 const DEFLECTOR_B := Vector2(172, 376)
 
-const AREA_RADIUS := {"rollover": 16.0, "light": 22.0, "wormhole": 30.0}
+const AREA_RADIUS := {"rollover": 16.0, "light": 22.0, "wormhole": 30.0, "ramp_mouth": 26.0}
+## Un spinner ocupa de poste a poste ±48 px: lo tratamos como pieza sólida.
+const SPINNER_RADIUS := 48.0
+## Salidas de la rampa: sobre la guía izquierda o derecha, cayendo al flipper.
+const RAMP_EXITS := {-1: Vector2(50, 880), 1: Vector2(610, 880)}
 const ROLLOVER_COUNT := 5
 const MAX_TRIES := 400
 
@@ -69,6 +74,21 @@ static func _try_generate(level: int, rng: RandomNumberGenerator) -> Dictionary:
 		cluster_center += b
 	cluster_center /= bumpers.size()
 
+	# Rampa: la boca va cerca de un costado (así el tubo, que sube y baja por
+	# ese costado, no tapa el recuadro de puntaje). Sale sobre la guía de ese lado.
+	var side := -1 if rng.randf() < 0.5 else 1
+	var mouth_region := Rect2(80, 540, 80, 180) if side < 0 else Rect2(525, 540, 75, 180)
+	var ramp_mouth = _place_area(rng, placed, AREA_RADIUS.ramp_mouth, mouth_region)
+	if ramp_mouth == null:
+		return {}
+	# Spinners: 1 en los primeros niveles, 2 desde el nivel 3.
+	var spinners: Array[Vector2] = []
+	for i in (1 if level < 3 else 2):
+		var sp = _place_solid(rng, placed, SPINNER_RADIUS, Rect2(80, 340, 500, 480))
+		if sp == null:
+			return {}
+		spinners.append(sp)
+
 	# Portal (agujero de arriba): en la parte alta, a la izquierda o a la derecha.
 	var portal = _place_area(rng, placed, AREA_RADIUS.wormhole, Rect2(60, 110, 520, 200))
 	# Agujero de abajo: en la mitad inferior.
@@ -97,6 +117,8 @@ static func _try_generate(level: int, rng: RandomNumberGenerator) -> Dictionary:
 		"wormhole_low": low, "wormhole_low_exit_deg": low_exit,
 		"x2": x2, "x3": x3,
 		"rollovers": rollovers,
+		"ramp": {"entry": ramp_mouth, "exit": RAMP_EXITS[side]},
+		"spinners": spinners,
 		"planet": _place_planet(rng, placed),
 		"palette": make_palette(hue, rng),
 	}
@@ -143,6 +165,18 @@ static func _place_area(rng: RandomNumberGenerator, placed: Array[Dictionary],
 				rng.randf_range(region.position.y, region.end.y))
 		if _valid(p, r, false, placed):
 			placed.append({"pos": p, "r": r, "solid": false})
+			return p
+	return null
+
+
+## Como _place_area, pero para piezas sólidas (con paso para la bola).
+static func _place_solid(rng: RandomNumberGenerator, placed: Array[Dictionary],
+		r: float, region: Rect2):
+	for t in MAX_TRIES:
+		var p := Vector2(rng.randf_range(region.position.x, region.end.x),
+				rng.randf_range(region.position.y, region.end.y))
+		if _valid(p, r, true, placed):
+			placed.append({"pos": p, "r": r, "solid": true})
 			return p
 	return null
 
@@ -218,6 +252,8 @@ static func default_spec(level: int) -> Dictionary:
 		"x2": Vector2(120, 470), "x3": Vector2(200, 130),
 		"rollovers": [Vector2(80, 640), Vector2(190, 620), Vector2(330, 640),
 				Vector2(470, 620), Vector2(590, 640)] as Array[Vector2],
+		"ramp": {"entry": Vector2(560, 640), "exit": RAMP_EXITS[1]},
+		"spinners": [Vector2(470, 560)] as Array[Vector2],
 		"planet": {"pos": Vector2(330, 760), "radius": 52.0, "hue": 0.7},
 		"palette": make_palette(0.52, rng),
 	}

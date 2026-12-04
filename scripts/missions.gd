@@ -46,6 +46,10 @@ var catalog := [
 		"text": "Escapa de la Dimensión Bonus", "goal": func(_r: int) -> int: return 1},
 	{"id": &"x3", "event": &"x3", "target": &"x3", "min_rank": 0,
 		"text": "Activa el multiplicador x3", "goal": func(_r: int) -> int: return 1},
+	{"id": &"spinner", "event": &"spin", "target": &"spinner", "min_rank": 0,
+		"text": "Haz girar el spinner {n} veces", "goal": func(r: int) -> int: return 30 + 10 * r},
+	{"id": &"ramp", "event": &"ramp", "target": &"ramp", "min_rank": 0,
+		"text": "Sube {n} vez por la rampa", "goal": func(r: int) -> int: return 1 + r / 2},
 	{"id": &"rush", "event": &"points", "target": &"", "min_rank": 1,
 		"text": "Suma {n} puntos en 30 s", "time": 30.0, "goal": func(r: int) -> int: return 6000 + 3000 * r},
 ]

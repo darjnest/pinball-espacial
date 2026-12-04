@@ -28,6 +28,8 @@ const SOUNDS := {
 	&"mission_start": preload("res://assets/sfx/mission_start.wav"),
 	&"mission_done": preload("res://assets/sfx/mission_done.wav"),
 	&"rank_up": preload("res://assets/sfx/rank_up.wav"),
+	&"spinner": preload("res://assets/sfx/spinner.wav"),
+	&"ramp": preload("res://assets/sfx/ramp.wav"),
 }
 const MUSIC := preload("res://assets/sfx/music.wav")
 

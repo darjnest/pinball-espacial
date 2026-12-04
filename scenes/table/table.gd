@@ -24,6 +24,8 @@ const BUMPER_SCENE := preload("res://scenes/bumper/bumper.tscn")
 const ROLLOVER_SCENE := preload("res://scenes/rollover/rollover.tscn")
 const LIGHT_SCENE := preload("res://scenes/multiplier_light/multiplier_light.tscn")
 const WORMHOLE_SCENE := preload("res://scenes/wormhole/wormhole.tscn")
+const SPINNER_SCENE := preload("res://scenes/spinner/spinner.tscn")
+const RAMP_SCENE := preload("res://scenes/ramp/ramp.tscn")
 
 ## Duración de la vibración al golpear un bumper o slingshot (ms).
 @export var kicker_vibration_ms: int = 25
@@ -31,6 +33,8 @@ const WORMHOLE_SCENE := preload("res://scenes/wormhole/wormhole.tscn")
 @export var wormhole_points: int = 500
 ## Bonus por encender todos los rollovers.
 @export var rollover_bonus: int = 1000
+## Puntos por recorrer la rampa completa.
+@export var ramp_points: int = 750
 
 ## Gravedad extra por nivel (0.06 = +6 % por nivel) y tope.
 const GRAVITY_STEP_PER_LEVEL := 0.06
@@ -58,6 +62,8 @@ var current_spec: Dictionary
 @onready var rollovers_root: Node2D = $Rollovers
 @onready var lights_root: Node2D = $MultiplierLights
 @onready var wormholes_root: Node2D = $Wormholes
+@onready var spinners_root: Node2D = $Spinners
+@onready var ramps_root: Node2D = $Ramps
 
 
 func _ready() -> void:
@@ -131,6 +137,18 @@ func load_level(level: int, seed_value: int = randi()) -> void:
 	wormholes_root.add_child(low)
 	low.traveled.connect(_on_wormhole_traveled)
 
+	for pos in spec.spinners:
+		var spinner: Spinner = SPINNER_SCENE.instantiate()
+		spinner.position = pos
+		spinner.color = accents[0]
+		spinners_root.add_child(spinner)
+		spinner.spun.connect(_on_spinner_spun.bind(spinner))
+
+	var ramp: Ramp = RAMP_SCENE.instantiate()
+	ramps_root.add_child(ramp)  # primero al árbol: setup() usa su nodo Mouth
+	ramp.setup(spec.ramp.entry, spec.ramp.exit, palette.wall.lerp(Color.WHITE, 0.2))
+	ramp.ridden.connect(_on_ramp_ridden)
+
 	_apply_palette(palette, spec)
 	_apply_difficulty(level)
 	_refresh_markers()
@@ -138,7 +156,7 @@ func load_level(level: int, seed_value: int = randi()) -> void:
 
 ## Borra las piezas del nivel anterior.
 func _clear_layout() -> void:
-	for container in [bumpers_root, rollovers_root, lights_root, wormholes_root]:
+	for container in [bumpers_root, rollovers_root, lights_root, wormholes_root, spinners_root, ramps_root]:
 		for child in container.get_children():
 			# remove_child primero: así deja de estar en los grupos al instante
 			# (queue_free recién lo borra al final del cuadro).
@@ -196,6 +214,12 @@ func _refresh_markers() -> void:
 			for w: Wormhole in wormholes_root.get_children():
 				if w != portal:
 					TargetMarker.attach(w, 42.0, ring)
+		&"spinner":
+			for sp in spinners_root.get_children():
+				TargetMarker.attach(sp, 56.0, ring)
+		&"ramp":
+			for r: Ramp in ramps_root.get_children():
+				TargetMarker.attach(r, 30.0, ring).position = r.get_node("Mouth").position
 		&"slingshot":
 			for sling in _own(&"kickers"):
 				if sling is Slingshot:
@@ -329,6 +353,19 @@ func _on_rollover_rolled(rollover: Rollover) -> void:
 			for r: Rollover in all:
 				if is_instance_valid(r):
 					r.turn_off())
+
+
+func _on_spinner_spun(points: int, _spinner: Spinner) -> void:
+	GameState.add_score(points)
+	Sfx.play(&"spinner", 0.1, -6.0)
+	Missions.report(&"spin")
+
+
+func _on_ramp_ridden(_ball: Ball) -> void:
+	var awarded := GameState.add_score(ramp_points)
+	ScorePopup.spawn(popups, ball.global_position + Vector2(0, -60), "¡RAMPA!  +%d" % awarded, Color("00e5ff"), 30)
+	Settings.vibrate(60)
+	Missions.report(&"ramp")
 
 
 func _on_plunger_ball_ready_changed(has_ball: bool) -> void:

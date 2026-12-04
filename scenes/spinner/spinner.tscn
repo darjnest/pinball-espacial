@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/spinner/spinner.gd" id="1_spin"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_post"]
+friction = 0.1
+bounce = 0.4
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_post"]
+radius = 8.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zone"]
+size = Vector2(60, 10)
+
+[node name="Spinner" type="Node2D" groups=["spinners"]]
+script = ExtResource("1_spin")
+
+[node name="Posts" type="StaticBody2D" parent="."]
+physics_material_override = SubResource("PhysicsMaterial_post")
+
+[node name="Left" type="CollisionShape2D" parent="Posts"]
+position = Vector2(-40, 0)
+shape = SubResource("CircleShape2D_post")
+
+[node name="Right" type="CollisionShape2D" parent="Posts"]
+position = Vector2(40, 0)
+shape = SubResource("CircleShape2D_post")
+
+[node name="Zone" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zone"]
+shape = SubResource("RectangleShape2D_zone")

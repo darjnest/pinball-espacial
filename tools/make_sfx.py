@@ -129,6 +129,11 @@ SOUNDS = {
     # Ascenso de rango: fanfarria con dos acordes.
     "rank_up": notes([C5, G5, C6], 0.1, "square") + notes([D5 := 587.3, A5 := 880.0, D6 := 1174.7], 0.1, "square")
                + tone(0.6, C6 * 2, kind="square", decay_pow=0.8),
+    # Spinner: "clic" muy corto y agudo (suena en cada media vuelta).
+    "spinner": tone(0.03, 2400, 1800, "square", decay_pow=3.0, lowpass=0.5),
+    # Rampa: zumbido que sube mientras la bola recorre el tubo.
+    "ramp": mix(tone(0.7, 220, 880, "saw", attack=0.03, decay_pow=0.7, lowpass=0.12),
+                tone(0.7, 330, 1320, "triangle", attack=0.03, decay_pow=0.9)),
     # Fin del juego: tres notas que bajan.
     "game_over": notes([G4, E4], 0.22, "square", gap=0.03) + tone(0.5, C4, kind="square", decay_pow=1.0),
 }
