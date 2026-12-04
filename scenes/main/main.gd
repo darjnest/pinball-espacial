@@ -65,6 +65,15 @@ func _ready() -> void:
 	# El botón de pausa no debe mover el flipper derecho al tocarlo.
 	pause_button.resized.connect(_update_touch_blocking)
 	_update_touch_blocking()
+	Missions.mission_started.connect(func(_m: Dictionary) -> void:
+		_popup("MISIÓN: %s" % Missions.describe(), Color("ff3df2"), 28))
+	Missions.mission_completed.connect(func(_m: Dictionary, reward: int) -> void:
+		_popup("¡MISIÓN CUMPLIDA!  +%d" % reward, Color("ffd23d"), 34))
+	Missions.mission_failed.connect(func(_m: Dictionary) -> void:
+		_popup("MISIÓN FALLIDA", Color(1, 0.45, 0.45), 32))
+	Missions.rank_changed.connect(func(rank: int, rank_name: String) -> void:
+		if rank > 0:
+			_popup("¡ASCENDIDO A %s!" % rank_name.to_upper(), Color("00e5ff"), 36, 80.0))
 	Sfx.play_music()
 	Sfx.set_music_speed(1.0)
 	if GameState.skip_title_once:
@@ -89,6 +98,13 @@ func start_playing() -> void:
 	title_screen.hide_title()
 	table.process_mode = Node.PROCESS_MODE_PAUSABLE
 	hud.visible = true
+	Missions.begin()
+
+
+## Texto flotante grande en la pantalla actual (mesa o Dimensión Bonus).
+func _popup(text: String, color: Color, size: int, offset_y: float = 0.0) -> void:
+	var where: Node2D = _bonus.popups if _bonus else table.popups
+	ScorePopup.spawn(where, Vector2(330, 580 + offset_y), text, color, size)
 
 
 func pause() -> void:

@@ -33,7 +33,7 @@ const RIGHT_WALL := 640.0      # separador del carril del lanzador
 const DOME_CENTER := Vector2(360, 360)
 const DOME_RADIUS := 340.0
 const LOWEST_Y := 840.0        # más abajo empiezan los slingshots y flippers
-const SCORE_BOX := Rect2(230, 193, 230, 84)
+const SCORE_BOX := Rect2(185, 175, 320, 150)  # recuadro de puntaje y misión
 const DEFLECTOR_A := Vector2(20, 280)
 const DEFLECTOR_B := Vector2(172, 376)
 

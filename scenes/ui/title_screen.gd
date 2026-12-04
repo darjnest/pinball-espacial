@@ -20,7 +20,12 @@ func _ready() -> void:
 
 
 func show_title() -> void:
-	_record.text = "RÉCORD  %d" % GameState.high_score if GameState.high_score > 0 else ""
+	var lines: PackedStringArray = []
+	if GameState.high_score > 0:
+		lines.append("RÉCORD  %d" % GameState.high_score)
+	if Missions.best_rank > 0:
+		lines.append("MEJOR RANGO  %s" % Missions.rank_name(Missions.best_rank).to_upper())
+	_record.text = "\n".join(lines)
 	visible = true
 	set_process(true)
 

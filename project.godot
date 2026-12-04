@@ -25,6 +25,7 @@ buses/default_bus_layout="res://default_bus_layout.tres"
 GameState="*res://scripts/game_state.gd"
 Sfx="*res://scripts/sfx.gd"
 Settings="*res://scripts/settings.gd"
+Missions="*res://scripts/missions.gd"
 
 [display]
 

@@ -19,6 +19,8 @@ signal game_over(final_score: int, is_record: bool)
 ## de nivel (por ejemplo, espera a que termine la Dimensión Bonus).
 signal level_target_reached
 signal level_changed(level: int)
+## Empezó una partida nueva (lo escuchan, por ejemplo, las misiones).
+signal game_started
 
 const BALLS_PER_GAME := 3
 ## Máximo de bolas acumulables (se gana +1 al pasar de nivel).
@@ -93,6 +95,7 @@ func start_game() -> void:
 	_target_announced = false
 	balls_left = BALLS_PER_GAME
 	level_changed.emit(level)
+	game_started.emit()
 
 
 ## Puntaje TOTAL necesario para pasar el nivel `n`. Cada nivel pide un poco
@@ -128,6 +131,13 @@ func add_score(points: int) -> int:
 	score += awarded
 	_check_level_target()
 	return awarded
+
+
+## Suma puntos SIN multiplicador (recompensas de misión y de rango: ya están
+## calculadas y no deben crecer con un x3 activo).
+func add_raw_score(points: int) -> void:
+	score += points
+	_check_level_target()
 
 
 func _check_level_target() -> void:

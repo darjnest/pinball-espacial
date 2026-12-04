@@ -6,17 +6,19 @@ extends Node2D
 ## - el multiplicador activo (x2, x3) arriba a la derecha, que parpadea en sus
 ##   últimos 5 segundos,
 ## - las bolas que quedan como puntos arriba a la izquierda,
-## - una barra abajo con el progreso hacia la meta del nivel.
+## - una barra abajo con el progreso hacia la meta del nivel (cian),
+## - el rango ("NIVEL 2 · TENIENTE") y la misión actual con su avance y su
+##   tiempo, con una barra magenta (escucha al autoload Missions).
 ##
 ## Es un Node2D (no un CanvasLayer) a propósito: es parte de la mesa, así que
 ## si más adelante agregamos una cámara que siga a la bola, el recuadro se
 ## mueve con la mesa como si fuera una pantalla real del pinball.
 ## No tiene colisión: la bola pasa por encima.
 ##
-## Solo escucha a GameState; no sabe nada de bumpers ni de la mesa.
+## Solo escucha a GameState y Missions; no sabe nada de bumpers ni de la mesa.
 
 ## Tamaño del recuadro; su centro es la posición del nodo.
-@export var box_size: Vector2 = Vector2(230, 84):
+@export var box_size: Vector2 = Vector2(320, 150):
 	set(value):
 		box_size = value
 		_layout()
@@ -35,10 +37,13 @@ var _flash: float = 0.0:
 var _tween: Tween
 var _balls_left := 3  # se actualiza desde GameState al empezar el juego
 var _progress := 0.0
+var _mission_progress := 0.0
+var _shown_seconds := -1
 
 @onready var _caption: Label = $Caption
 @onready var _score: Label = $Score
 @onready var _multiplier: Label = $Multiplier
+@onready var _mission: Label = $Mission
 
 
 func _ready() -> void:
@@ -53,10 +58,22 @@ func _ready() -> void:
 	_score.text = str(GameState.score)
 	_on_multiplier_changed(GameState.multiplier)
 	_on_level_changed(GameState.level)
+	Missions.mission_started.connect(func(_m: Dictionary) -> void: _update_mission())
+	Missions.mission_progress.connect(func(_p: int, _g: int) -> void: _update_mission())
+	Missions.mission_completed.connect(func(_m: Dictionary, _r: int) -> void: _update_mission())
+	Missions.mission_failed.connect(func(_m: Dictionary) -> void: _update_mission())
+	Missions.rank_changed.connect(func(_r: int, _n: String) -> void: _on_level_changed(GameState.level))
+	_update_mission()
 
 
 func _process(_delta: float) -> void:
-	if Engine.is_editor_hint() or not _multiplier.visible:
+	if Engine.is_editor_hint():
+		return
+	# Misión con tiempo: actualizamos el texto solo cuando cambia el segundo
+	# (cambiar el texto de un Label cada cuadro obliga a re-maquetarlo).
+	if Missions.current.has("time") and ceili(Missions.time_left) != _shown_seconds:
+		_update_mission()
+	if not _multiplier.visible:
 		return
 	# Últimos 5 s del multiplicador: parpadea, cada vez más rápido.
 	var left := GameState.multiplier_time_left
@@ -74,9 +91,11 @@ func _layout() -> void:
 	_caption.position = top_left + Vector2(0, 6)
 	_caption.size = Vector2(box_size.x, 20)
 	_score.position = top_left + Vector2(0, 24)
-	_score.size = Vector2(box_size.x, box_size.y - 36)  # deja espacio para la barra
+	_score.size = Vector2(box_size.x, 52)
 	_multiplier.position = top_left + Vector2(box_size.x - 62, 4)
 	_multiplier.size = Vector2(56, 28)
+	_mission.position = top_left + Vector2(12, 80)
+	_mission.size = Vector2(box_size.x - 24, 46)
 
 
 func _on_score_changed(score: int) -> void:
@@ -105,8 +124,27 @@ func _on_multiplier_changed(multiplier: int) -> void:
 
 
 func _on_level_changed(level: int) -> void:
-	_caption.text = "NIVEL %d" % level
+	if Engine.is_editor_hint():
+		return
+	_caption.text = "NIVEL %d  ·  %s" % [level, Missions.rank_name().to_upper()]
 	_progress = GameState.level_progress()
+	queue_redraw()
+
+
+func _update_mission() -> void:
+	var m := Missions.current
+	if m.is_empty():
+		_mission.text = "Próxima misión…" if Missions.completed_count > 0 else ""
+		_mission.modulate.a = 0.5
+		_mission_progress = 0.0
+	else:
+		var line := "%d / %d" % [Missions.progress, Missions.goal]
+		if m.has("time"):
+			_shown_seconds = ceili(Missions.time_left)
+			line += "   ·   %d s" % _shown_seconds
+		_mission.text = "%s\n%s" % [Missions.describe(), line]
+		_mission.modulate.a = 1.0
+		_mission_progress = float(Missions.progress) / maxi(1, Missions.goal)
 	queue_redraw()
 
 
@@ -128,7 +166,11 @@ func _draw() -> void:
 			draw_circle(center, 4.5, Color("ff3df2"))
 		else:
 			draw_arc(center, 4.5, 0.0, TAU, 16, Color(1, 0.24, 0.95, 0.4), 1.5, true)
-	# Barra de progreso hacia la meta del nivel.
+	# Barra de la misión (magenta) y barra hacia la meta del nivel (cian).
+	var mission_bar := Rect2(rect.position + Vector2(10, rect.size.y - 17), Vector2(rect.size.x - 20, 4))
+	draw_rect(mission_bar, Color(1, 0.24, 0.95, 0.15))
+	draw_rect(Rect2(mission_bar.position, Vector2(mission_bar.size.x * _mission_progress, mission_bar.size.y)),
+			Color(1, 0.5, 0.97))
 	var bar := Rect2(rect.position + Vector2(10, rect.size.y - 9), Vector2(rect.size.x - 20, 4))
 	draw_rect(bar, Color(color, 0.18))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _progress, bar.size.y)),

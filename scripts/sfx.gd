@@ -25,6 +25,9 @@ const SOUNDS := {
 	&"drain": preload("res://assets/sfx/drain.wav"),
 	&"game_over": preload("res://assets/sfx/game_over.wav"),
 	&"level_up": preload("res://assets/sfx/level_up.wav"),
+	&"mission_start": preload("res://assets/sfx/mission_start.wav"),
+	&"mission_done": preload("res://assets/sfx/mission_done.wav"),
+	&"rank_up": preload("res://assets/sfx/rank_up.wav"),
 }
 const MUSIC := preload("res://assets/sfx/music.wav")
 

@@ -70,6 +70,10 @@ func _ready() -> void:
 	for kicker in _own(&"kickers"):
 		kicker.hit.connect(_on_kicker_hit.bind(kicker))
 	load_level(GameState.level)
+	# Marcadores de objetivo: se actualizan con cada misión nueva o terminada.
+	Missions.mission_started.connect(func(_m: Dictionary) -> void: _refresh_markers())
+	Missions.mission_completed.connect(func(_m: Dictionary, _r: int) -> void: _refresh_markers())
+	Missions.mission_failed.connect(func(_m: Dictionary) -> void: _refresh_markers())
 	_serve_ball()
 
 
@@ -129,6 +133,7 @@ func load_level(level: int, seed_value: int = randi()) -> void:
 
 	_apply_palette(palette, spec)
 	_apply_difficulty(level)
+	_refresh_markers()
 
 
 ## Borra las piezas del nivel anterior.
@@ -162,6 +167,42 @@ func _apply_palette(palette: Dictionary, spec: Dictionary) -> void:
 	art.orbit_center = spec.cluster_center
 	art.orbit_radius = orbit + 70.0
 	art.orbit_color = Color(palette.wall, 0.35)
+
+
+## Pone un anillo giratorio sobre las piezas que pide la misión actual
+## (y quita los de la misión anterior).
+func _refresh_markers() -> void:
+	for marker in find_children("*TargetMarker*", "", true, false):
+		# Sacarlo del árbol ya: si solo usáramos queue_free(), el nuevo marcador
+		# que agregamos en este mismo cuadro chocaría de nombre con el viejo.
+		marker.get_parent().remove_child(marker)
+		marker.queue_free()
+	var target: StringName = Missions.current.get("target", &"")
+	var ring := Color("ff3df2")
+	match target:
+		&"bumper":
+			for b in bumpers_root.get_children():
+				TargetMarker.attach(b, 48.0, ring)
+		&"rollover":
+			for r in rollovers_root.get_children():
+				TargetMarker.attach(r, 26.0, ring)
+		&"x3":
+			for light: MultiplierLight in lights_root.get_children():
+				if light.value == 3:
+					TargetMarker.attach(light, 34.0, ring)
+		&"portal":
+			TargetMarker.attach(portal, 42.0, ring)
+		&"wormhole":
+			for w: Wormhole in wormholes_root.get_children():
+				if w != portal:
+					TargetMarker.attach(w, 42.0, ring)
+		&"slingshot":
+			for sling in _own(&"kickers"):
+				if sling is Slingshot:
+					# El origen del slingshot es su vértice de arriba: centramos el
+					# anillo en el triángulo.
+					var dir := 1.0 if sling.side == Slingshot.TableSide.LEFT else -1.0
+					TargetMarker.attach(sling, 70.0, ring).position = Vector2(30.0 * dir, 103.0)
 
 
 ## Más nivel = un poco más de gravedad (la bola cae más rápido).
@@ -207,6 +248,7 @@ func resume_from_bonus() -> void:
 
 func _on_ball_drained(_ball: Ball) -> void:
 	Sfx.play(&"drain")
+	Missions.on_ball_lost()
 	# GameState descuenta la bola y apaga el multiplicador. Si era la última,
 	# emite `game_over` y la escena Main muestra la pantalla final.
 	if GameState.lose_ball():
@@ -231,12 +273,15 @@ func _on_kicker_hit(points: int, kicker: Node2D) -> void:
 	# Puntos flotantes sobre la bola, del color del kicker que golpeó.
 	ScorePopup.spawn(popups, ball.global_position + Vector2(0, -30), "+%d" % awarded, kicker.color)
 	Sfx.play(&"bumper" if kicker is Bumper else &"slingshot", 0.08)
+	Missions.report(&"bumper" if kicker is Bumper else &"slingshot")
 	# Vibra solo si el jugador lo permite (Ajustes). En el PC no hace nada.
 	# Necesita el permiso VIBRATE, activado en el preset de exportación.
 	Settings.vibrate(kicker_vibration_ms)
 
 
 func _on_multiplier_selected(value: int, light: MultiplierLight) -> void:
+	if value == 3:
+		Missions.report(&"x3")
 	if GameState.select_multiplier(value):
 		ScorePopup.spawn(popups, light.global_position + Vector2(0, -36), "x%d!" % value, light.color, 34)
 		Sfx.play(&"multiplier")
@@ -248,6 +293,7 @@ func _on_wormhole_traveled(_ball: Ball, _from: Wormhole, to: Wormhole) -> void:
 	ScorePopup.spawn(popups, to.global_position + Vector2(0, -44), "+%d" % awarded, to.color, 30)
 	Sfx.play(&"warp")
 	Settings.vibrate(80)
+	Missions.report(&"wormhole")
 
 
 func _on_portal_entered(_ball: Ball, _wormhole: Wormhole) -> void:
@@ -255,6 +301,7 @@ func _on_portal_entered(_ball: Ball, _wormhole: Wormhole) -> void:
 	ScorePopup.spawn(popups, portal.global_position + Vector2(0, -44), "+%d" % awarded, portal.color, 30)
 	Settings.vibrate(150)
 	Sfx.play(&"portal")
+	Missions.report(&"portal")
 	if bonus_requested.get_connections().is_empty():
 		# Nadie abre la otra pantalla (escena ejecutada sola): seguimos jugando.
 		portal.receive(ball)
@@ -276,6 +323,7 @@ func _on_rollover_rolled(rollover: Rollover) -> void:
 		ScorePopup.spawn(popups, Vector2(330, 690), "¡BONUS +%d!" % bonus, rollover.color, 36)
 		Settings.vibrate(120)
 		Sfx.play(&"bonus")
+		Missions.report(&"rollover_set")
 		# Los apagamos un momento después, para que se vean todos encendidos.
 		get_tree().create_timer(0.6, false).timeout.connect(func() -> void:
 			for r: Rollover in all:

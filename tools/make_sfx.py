@@ -122,6 +122,13 @@ SOUNDS = {
     # Nivel completado: fanfarria ascendente más larga.
     "level_up": notes([C5, E5, G5, C6], 0.09, "square") + notes([E6, G6], 0.12, "square")
                 + tone(0.45, C6 * 2, kind="square", decay_pow=0.9),
+    # Misión nueva: dos tonos que suben, como un aviso de radio.
+    "mission_start": notes([E5, B5 := 987.8], 0.08, "triangle", gap=0.04),
+    # Misión cumplida: arpegio brillante corto.
+    "mission_done": notes([G5, C6, E6, G6], 0.06, "square") + tone(0.25, C6 * 2, kind="triangle", decay_pow=1.0),
+    # Ascenso de rango: fanfarria con dos acordes.
+    "rank_up": notes([C5, G5, C6], 0.1, "square") + notes([D5 := 587.3, A5 := 880.0, D6 := 1174.7], 0.1, "square")
+               + tone(0.6, C6 * 2, kind="square", decay_pow=0.8),
     # Fin del juego: tres notas que bajan.
     "game_over": notes([G4, E4], 0.22, "square", gap=0.03) + tone(0.5, C4, kind="square", decay_pow=1.0),
 }

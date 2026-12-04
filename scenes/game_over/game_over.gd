@@ -17,6 +17,7 @@ var _time := 0.0
 @onready var _root: Control = $Root
 @onready var _score_label: Label = $Root/Box/Score
 @onready var _record_label: Label = $Root/Box/Record
+@onready var _rank_label: Label = $Root/Box/Rank
 @onready var _hint_label: Label = $Root/Box/Hint
 
 
@@ -32,6 +33,7 @@ func show_result(final_score: int, is_record: bool, high_score: int) -> void:
 		_record_label.add_theme_color_override("font_color", Color("ffd23d"))
 	else:
 		_record_label.text = "RÉCORD  %d" % high_score
+	_rank_label.text = "RANGO  %s  ·  %d MISIONES" % [Missions.rank_name().to_upper(), Missions.completed_count]
 	visible = true
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.5)

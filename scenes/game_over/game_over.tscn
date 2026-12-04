@@ -74,6 +74,13 @@ theme_override_font_sizes/font_size = 30
 text = "RÉCORD  0"
 horizontal_alignment = 1
 
+[node name="Rank" type="Label" parent="Root/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.97, 1)
+theme_override_font_sizes/font_size = 26
+text = "RANGO  CADETE"
+horizontal_alignment = 1
+
 [node name="Spacer" type="Control" parent="Root/Box"]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2

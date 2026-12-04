@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/slingshot/slingshot.tscn" id="10_sling"]
 [ext_resource type="Script" path="res://scenes/background/starfield.gd" id="11_stars"]
 [ext_resource type="Script" path="res://scenes/background/playfield_art.gd" id="12_art"]
+[ext_resource type="Script" path="res://scenes/fx/rank_lights.gd" id="17_rank"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_walls"]
 friction = 0.1
@@ -30,6 +31,10 @@ size = Vector2(720, 1680)
 [node name="PlayfieldArt" type="Node2D" parent="."]
 script = ExtResource("12_art")
 orbit_center = Vector2(347, 473)
+
+[node name="RankLights" type="Node2D" parent="."]
+position = Vector2(330, 935)
+script = ExtResource("17_rank")
 
 [node name="Walls" type="StaticBody2D" parent="."]
 physics_material_override = SubResource("PhysicsMaterial_walls")
@@ -66,7 +71,7 @@ polygon = PackedVector2Array(-32, -3, 32, -3, 32, 3, -32, 3)
 one_way_collision = true
 
 [node name="ScoreDisplay" parent="." instance=ExtResource("9_score")]
-position = Vector2(345, 235)
+position = Vector2(345, 250)
 
 [node name="MultiplierLights" type="Node2D" parent="."]
 

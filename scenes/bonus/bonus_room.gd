@@ -64,12 +64,14 @@ func _on_kicker_hit(points: int, kicker: Node2D) -> void:
 	var awarded := GameState.add_score(points)
 	ScorePopup.spawn(popups, ball.global_position + Vector2(0, -30), "+%d" % awarded, kicker.color)
 	Sfx.play(&"bumper", 0.12)
+	Missions.report(&"bumper")
 	Settings.vibrate(kicker_vibration_ms)
 
 
 func _on_portal_entered(_ball: Ball, _wormhole: Wormhole) -> void:
 	var awarded := GameState.add_score(escape_bonus)
 	Sfx.play(&"escape")
+	Missions.report(&"escape")
 	_finish(true, "¡ESCAPASTE! +%d" % awarded)
 
 

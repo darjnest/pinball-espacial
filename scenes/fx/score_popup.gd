@@ -18,7 +18,7 @@ static func spawn(parent: Node, at: Vector2, text: String, color: Color,
 	popup.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.08))
 	popup.add_theme_constant_override("outline_size", 6)
 	popup.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	popup.size = Vector2(480, 56)
+	popup.size = Vector2(640, 60)
 	popup.pivot_offset = popup.size / 2.0
 	popup.position = at - popup.size / 2.0
 	# Los Label filtran el mouse/toques por defecto; este no debe bloquear nada.
