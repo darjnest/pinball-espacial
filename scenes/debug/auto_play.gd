@@ -20,6 +20,9 @@ var _launch_release_at := -1
 
 func _ready() -> void:
 	if not OS.is_debug_build() or not FileAccess.file_exists(FLAG_FILE):
+		# queue_free() borra el nodo recién al final del cuadro, y en ese cuadro
+		# alcanzaría a correr un _physics_process (¡y empezaba a jugar solo!).
+		set_physics_process(false)
 		queue_free()
 		return
 	print("AUTOPLAY activo")
@@ -28,6 +31,9 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	_tick += 1
 	var main := get_parent()
+	if main.get("_state") == 0:  # portada (State.TITLE): empezar a jugar
+		main.start_playing()
+		return
 	var game_over: CanvasLayer = main.get_node("GameOver")
 	if game_over.visible:
 		if game_over.get("_accepting"):

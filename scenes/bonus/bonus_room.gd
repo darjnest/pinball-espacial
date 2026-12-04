@@ -64,7 +64,7 @@ func _on_kicker_hit(points: int, kicker: Node2D) -> void:
 	var awarded := GameState.add_score(points)
 	ScorePopup.spawn(popups, ball.global_position + Vector2(0, -30), "+%d" % awarded, kicker.color)
 	Sfx.play(&"bumper", 0.12)
-	Input.vibrate_handheld(kicker_vibration_ms)
+	Settings.vibrate(kicker_vibration_ms)
 
 
 func _on_portal_entered(_ball: Ball, _wormhole: Wormhole) -> void:
@@ -80,7 +80,7 @@ func _finish(escaped: bool, message: String) -> void:
 	ball.set_deferred("freeze", true)
 	ball.visible = false
 	ScorePopup.spawn(popups, Vector2(330, 420), message, portal.color, 40)
-	Input.vibrate_handheld(150)
+	Settings.vibrate(150)
 	# Una pausa corta para leer el mensaje antes de volver.
-	await get_tree().create_timer(0.9).timeout
+	await get_tree().create_timer(0.9, false).timeout
 	finished.emit(escaped)

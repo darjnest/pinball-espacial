@@ -20,6 +20,8 @@ script = ExtResource("1_bonus")
 
 [node name="Starfield" type="Node2D" parent="."]
 script = ExtResource("2_stars")
+position = Vector2(0, -200)
+size = Vector2(720, 1680)
 random_seed = 21
 nebula_colors = PackedColorArray(0.7, 0.4, 0.05, 1, 0.6, 0.05, 0.5, 1, 0.9, 0.15, 0.25, 1)
 

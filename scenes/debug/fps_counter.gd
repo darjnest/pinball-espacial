@@ -26,7 +26,7 @@ func _ready() -> void:
 		return
 	layer = 100
 	_label = Label.new()
-	_label.position = Vector2(600, 8)
+	_label.position = Vector2(16, 8)  # arriba a la izquierda (a la derecha va la pausa)
 	_label.add_theme_font_size_override("font_size", 20)
 	_label.add_theme_color_override("font_color", Color(0.6, 1, 0.6, 0.8))
 	add_child(_label)

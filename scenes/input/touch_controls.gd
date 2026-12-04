@@ -25,6 +25,10 @@ extends Node
 
 ## La mesa lo activa cuando la bola está sobre el lanzador.
 var launch_mode := false
+## Zonas de la pantalla que NO controlan flippers ni lanzador (por ejemplo,
+## el botón de pausa). Sin esto, tocar "II" también movería el flipper
+## derecho. Main las llena con el rectángulo del botón.
+var blocked_rects: Array[Rect2] = []
 
 # index del dedo -> acción que está manteniendo
 var _active_touches: Dictionary[int, StringName] = {}
@@ -45,6 +49,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_finger_down(touch: InputEventScreenTouch) -> void:
+	for rect in blocked_rects:
+		if rect.has_point(touch.position):
+			return
 	var action: StringName
 	if launch_mode:
 		action = launch_action
@@ -82,10 +89,11 @@ func _notification(what: int) -> void:
 	# Casos en que podemos no recibir nunca el "dedo levantado" y algo
 	# quedaría presionado (por ejemplo, un flipper pegado arriba):
 	# - la app pierde el foco (llamada, notificación, cambio de app);
-	# - este nodo se desactiva o sale del árbol (cambio de pantalla).
+	# - este nodo se desactiva o sale del árbol (cambio de pantalla);
+	# - el juego se pone en pausa.
 	match what:
 		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, \
-		NOTIFICATION_DISABLED, NOTIFICATION_EXIT_TREE:
+		NOTIFICATION_DISABLED, NOTIFICATION_EXIT_TREE, NOTIFICATION_PAUSED:
 			release_all()
 
 

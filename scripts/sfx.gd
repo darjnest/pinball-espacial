@@ -38,10 +38,13 @@ var _music: AudioStreamPlayer
 
 
 func _ready() -> void:
+	# Que suene también en pausa (los menús usan efectos, y la música sigue).
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	for sound_name: StringName in SOUNDS:
 		var player := AudioStreamPlayer.new()
 		player.stream = SOUNDS[sound_name]
 		player.max_polyphony = 4
+		player.bus = &"SFX"  # bus de efectos (se silencia desde Ajustes)
 		add_child(player)
 		_players[sound_name] = player
 	_music = AudioStreamPlayer.new()
@@ -53,6 +56,7 @@ func _ready() -> void:
 	stream.loop_end = int(stream.get_length() * stream.mix_rate)
 	_music.stream = stream
 	_music.volume_db = music_volume_db
+	_music.bus = &"Music"  # bus de música (se silencia desde Ajustes)
 	add_child(_music)
 
 

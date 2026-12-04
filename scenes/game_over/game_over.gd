@@ -37,7 +37,7 @@ func show_result(final_score: int, is_record: bool, high_score: int) -> void:
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.5)
 	_time = 0.0
 	set_process(true)
-	await get_tree().create_timer(ACCEPT_INPUT_AFTER).timeout
+	await get_tree().create_timer(ACCEPT_INPUT_AFTER, false).timeout
 	_accepting = true
 
 

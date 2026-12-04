@@ -231,29 +231,29 @@ func _on_kicker_hit(points: int, kicker: Node2D) -> void:
 	# Puntos flotantes sobre la bola, del color del kicker que golpeó.
 	ScorePopup.spawn(popups, ball.global_position + Vector2(0, -30), "+%d" % awarded, kicker.color)
 	Sfx.play(&"bumper" if kicker is Bumper else &"slingshot", 0.08)
-	# Solo hace algo en celulares (en el PC se ignora). Necesita el permiso
-	# VIBRATE, que activamos en el preset de exportación de Android.
-	Input.vibrate_handheld(kicker_vibration_ms)
+	# Vibra solo si el jugador lo permite (Ajustes). En el PC no hace nada.
+	# Necesita el permiso VIBRATE, activado en el preset de exportación.
+	Settings.vibrate(kicker_vibration_ms)
 
 
 func _on_multiplier_selected(value: int, light: MultiplierLight) -> void:
 	if GameState.select_multiplier(value):
 		ScorePopup.spawn(popups, light.global_position + Vector2(0, -36), "x%d!" % value, light.color, 34)
 		Sfx.play(&"multiplier")
-		Input.vibrate_handheld(60)  # más larga que un bumper: es un logro
+		Settings.vibrate(60)  # más larga que un bumper: es un logro
 
 
 func _on_wormhole_traveled(_ball: Ball, _from: Wormhole, to: Wormhole) -> void:
 	var awarded := GameState.add_score(wormhole_points)
 	ScorePopup.spawn(popups, to.global_position + Vector2(0, -44), "+%d" % awarded, to.color, 30)
 	Sfx.play(&"warp")
-	Input.vibrate_handheld(80)
+	Settings.vibrate(80)
 
 
 func _on_portal_entered(_ball: Ball, _wormhole: Wormhole) -> void:
 	var awarded := GameState.add_score(wormhole_points)
 	ScorePopup.spawn(popups, portal.global_position + Vector2(0, -44), "+%d" % awarded, portal.color, 30)
-	Input.vibrate_handheld(150)
+	Settings.vibrate(150)
 	Sfx.play(&"portal")
 	if bonus_requested.get_connections().is_empty():
 		# Nadie abre la otra pantalla (escena ejecutada sola): seguimos jugando.
@@ -274,10 +274,10 @@ func _on_rollover_rolled(rollover: Rollover) -> void:
 	if all.all(func(r: Rollover) -> bool: return r.lit):
 		var bonus := GameState.add_score(rollover_bonus)
 		ScorePopup.spawn(popups, Vector2(330, 690), "¡BONUS +%d!" % bonus, rollover.color, 36)
-		Input.vibrate_handheld(120)
+		Settings.vibrate(120)
 		Sfx.play(&"bonus")
 		# Los apagamos un momento después, para que se vean todos encendidos.
-		get_tree().create_timer(0.6).timeout.connect(func() -> void:
+		get_tree().create_timer(0.6, false).timeout.connect(func() -> void:
 			for r: Rollover in all:
 				if is_instance_valid(r):
 					r.turn_off())

@@ -24,6 +24,8 @@ script = ExtResource("1_table")
 
 [node name="Starfield" type="Node2D" parent="."]
 script = ExtResource("11_stars")
+position = Vector2(0, -200)
+size = Vector2(720, 1680)
 
 [node name="PlayfieldArt" type="Node2D" parent="."]
 script = ExtResource("12_art")

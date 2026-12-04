@@ -67,6 +67,9 @@ var balls_left: int = BALLS_PER_GAME:
 ## Mejor puntaje histórico (se guarda en el dispositivo).
 var high_score: int = 0
 
+## Al recargar la escena para "jugar de nuevo", saltar la portada una vez.
+var skip_title_once := false
+
 
 func _ready() -> void:
 	_load_high_score()
